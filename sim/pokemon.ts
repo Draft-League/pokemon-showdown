@@ -503,13 +503,14 @@ export class Pokemon {
 
 	getSlot(): PokemonSlot {
 		const positionOffset = Math.floor(this.side.n / 2) * this.side.active.length;
-		const positionLetter = 'abcdef'.charAt(this.position + positionOffset);
+		const positionIndex = this.position + positionOffset;
+		const positionLetter = String.fromCharCode(97 + positionIndex); // 97 is 'a'
 		return (this.side.id + positionLetter) as PokemonSlot;
 	}
 
 	toString() {
 		const fullname = (this.illusion) ? this.illusion.fullname : this.fullname;
-		return this.isActive ? this.getSlot() + fullname.slice(2) : fullname;
+		return this.isActive ? this.getSlot() + fullname.slice(this.side.id.length) : fullname;
 	}
 
 	getUpdatedDetails(level?: number) {
@@ -740,7 +741,7 @@ export class Pokemon {
 	getAtLoc(targetLoc: number) {
 		let side = this.battle.sides[targetLoc < 0 ? this.side.n % 2 : (this.side.n + 1) % 2];
 		targetLoc = Math.abs(targetLoc);
-		if (targetLoc > side.active.length) {
+		while (targetLoc > side.active.length) {
 			targetLoc -= side.active.length;
 			side = this.battle.sides[side.n + 2];
 		}

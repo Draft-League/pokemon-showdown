@@ -116,9 +116,9 @@ export class Battle {
 	 * The number of active pokemon per half-field.
 	 * See header comment in side.ts for details.
 	 */
-	readonly activePerHalf: 1 | 2 | 3;
+	readonly activePerHalf: number;
 	readonly field: Field;
-	readonly sides: [Side, Side] | [Side, Side, Side, Side];
+	readonly sides: Side[];
 	readonly prngSeed: PRNGSeed;
 	dex: ModdedDex;
 	gen: number;
@@ -215,9 +215,15 @@ export class Battle {
 		this.gameType = (format.gameType || 'singles');
 		this.field = new Field(this);
 		this.sides = Array(format.playerCount).fill(null) as any;
-		this.activePerHalf = this.gameType === 'triples' ? 3 :
-			(format.playerCount > 2 || this.gameType === 'doubles') ? 2 :
-			1;
+		if (this.gameType === 'triples') {
+			this.activePerHalf = 3;
+		} else if (this.gameType === 'doubles') {
+			this.activePerHalf = 2;
+		} else if (format.playerCount > 2) {
+			this.activePerHalf = Math.ceil(format.playerCount / 2);
+		} else {
+			this.activePerHalf = 1;
+		}
 		this.prng = options.prng || new PRNG(options.seed || undefined);
 		this.prngSeed = this.prng.startingSeed;
 		this.rated = options.rated || !!options.rated;
@@ -1010,7 +1016,7 @@ export class Battle {
 				// Pokemon speeds including ties are resolved before all onSwitchIn handlers and aren't re-sorted in-between
 				// so we subtract a fractional speed from each Pokemon's respective event handlers by using the index of their
 				// unique field position in a pre-sorted-by-speed array
-				const fieldPositionValue = pokemon.side.n * this.sides.length + pokemon.position;
+				const fieldPositionValue = pokemon.side.n * pokemon.side.active.length + pokemon.position;
 				handler.speed -= this.speedOrder.indexOf(fieldPositionValue) / (this.activePerHalf * 2);
 			}
 		}
@@ -1598,8 +1604,10 @@ export class Battle {
 	getAtSlot(slot: PokemonSlot | null): Pokemon | null;
 	getAtSlot(slot: PokemonSlot | null) {
 		if (!slot) return null;
-		const side = this.sides[slot.charCodeAt(1) - 49]; // 49 is '1'
-		const position = slot.charCodeAt(2) - 97; // 97 is 'a'
+		const match = /^p(\d+)([a-z])$/.exec(slot);
+		if (!match) return null;
+		const side = this.sides[parseInt(match[1]) - 1];
+		const position = match[2].charCodeAt(0) - 97; // 97 is 'a'
 		const positionOffset = Math.floor(side.n / 2) * side.active.length;
 		return side.active[position - positionOffset];
 	}
