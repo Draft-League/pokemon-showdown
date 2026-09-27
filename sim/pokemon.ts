@@ -744,6 +744,8 @@ export class Pokemon {
 		while (targetLoc > side.active.length) {
 			targetLoc -= side.active.length;
 			side = this.battle.sides[side.n + 2];
+			// Location points past the last seat on that half
+			if (!side) return undefined;
 		}
 		return side.active[targetLoc - 1];
 	}

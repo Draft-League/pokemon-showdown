@@ -632,7 +632,7 @@ export class Side {
 			if (
 				(this.battle.sides.length > 2 || this.battle.gameType === 'freeforall') &&
 				targetLoc &&
-				targetLoc === pokemon.getLocOf(pokemon)
+				(targetLoc === pokemon.getLocOf(pokemon) || !pokemon.getAtLoc(targetLoc))
 			) {
 				return this.emitChoiceError(`Can't move: Invalid target for ${move.name}`);
 			}
